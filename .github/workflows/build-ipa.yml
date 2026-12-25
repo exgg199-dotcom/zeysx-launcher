@@ -1,0 +1,55 @@
+name: Build Zeysx Launcher IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy web bundle into iOS Resources
+        run: |
+          rm -rf ios/ZeysxLauncher/Resources/web
+          cp -R web ios/ZeysxLauncher/Resources/web
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned arm64 iOS app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project ZeysxLauncher.xcodeproj \
+            -scheme ZeysxLauncher \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package ZeysxLauncher.ipa
+        run: |
+          mkdir -p dist/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/ZeysxLauncher.app dist/Payload/
+          cd dist
+          zip -qry ZeysxLauncher.ipa Payload
+          ls -lh ZeysxLauncher.ipa
+
+      - name: Upload ZeysxLauncher.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZeysxLauncher-IPA
+          path: dist/ZeysxLauncher.ipa
+          retention-days: 30

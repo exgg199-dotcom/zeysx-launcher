@@ -1,0 +1,24 @@
+{
+  "name": "Zeysx Launcher",
+  "short_name": "Zeysx",
+  "description": "Zeysx Launcher — Web ve iOS üzerinden Towny, Skyblock, Minigame ve Faction oyna!",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#090c15",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
