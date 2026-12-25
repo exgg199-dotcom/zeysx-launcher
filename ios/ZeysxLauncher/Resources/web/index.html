@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Zeysx Launcher" />
-  <meta name="theme-color" content="#090c15" />
-  <title>Zeysx Launcher — Minecraft Web &amp; iOS</title>
+  <meta name="theme-color" content="#080b14" />
+  <title>Zeysx Launcher — Minecraft Java Web &amp; iOS</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
@@ -22,7 +22,7 @@
         <img src="./icons/icon-192.png" alt="Zeysx" class="brand-logo" />
         <div class="brand-text">
           <h1>ZEYSX</h1>
-          <span>LAUNCHER v1.0</span>
+          <span>JAVA LAUNCHER v1.1</span>
         </div>
       </div>
 
@@ -31,17 +31,17 @@
           <span class="nav-icon">🎮</span>
           <span class="nav-label">Oyun Modları</span>
         </button>
-        <button class="nav-btn" data-tab="servers">
-          <span class="nav-icon">🌐</span>
-          <span class="nav-label">Web İstemci</span>
+        <button class="nav-btn" data-tab="clients">
+          <span class="nav-icon">☕</span>
+          <span class="nav-label">Java İstemciler</span>
         </button>
         <button class="nav-btn" data-tab="profile">
           <span class="nav-icon">🧑</span>
-          <span class="nav-label">Skin &amp; Profil</span>
+          <span class="nav-label">Hesap &amp; Skin</span>
         </button>
         <button class="nav-btn" data-tab="settings">
           <span class="nav-icon">⚙️</span>
-          <span class="nav-label">Ayarlar</span>
+          <span class="nav-label">Sunucu &amp; Ayar</span>
         </button>
       </nav>
 
@@ -50,7 +50,7 @@
           <canvas id="mini-avatar" width="36" height="36"></canvas>
           <div class="player-pill-info">
             <strong id="sidebar-username">ZeysxOyuncu</strong>
-            <span class="status-online"><i class="dot"></i> Çevrimiçi • WebGL</span>
+            <span class="status-online"><i class="dot"></i> Minecraft Java Web</span>
           </div>
         </div>
       </div>
@@ -67,12 +67,19 @@
           </div>
           <div class="server-badge">
             <span class="pulse-dot"></span>
-            <span id="online-count">1,428</span> Oyuncu Aktif
+            <span id="runtime-badge">Gerçek Minecraft Java • Web &amp; iOS</span>
           </div>
         </div>
         <div class="topbar-right">
-          <div class="version-chip">MC Web 1.21 • Zeysx Engine</div>
-          <button class="btn-quick-play" id="btn-hero-quickplay">▶ HEMEN OYNA</button>
+          <select id="top-version-select" class="version-select" aria-label="Minecraft Java Sürümü">
+            <option value="1.21.4">Java 1.21.4</option>
+            <option value="1.20.4" selected>Java 1.20.4 (Önerilen)</option>
+            <option value="1.19.4">Java 1.19.4</option>
+            <option value="1.16.5">Java 1.16.5</option>
+            <option value="1.12.2">Java 1.12.2</option>
+            <option value="1.8.8">Java 1.8.8 (PvP)</option>
+          </select>
+          <button class="btn-quick-play" id="btn-hero-quickplay">▶ JAVA BAŞLAT</button>
         </div>
       </header>
 
@@ -81,186 +88,201 @@
         <div class="hero-card">
           <div class="hero-bg-grid"></div>
           <div class="hero-content">
-            <div class="hero-eyebrow">✨ AESIRMC TARZI WEB &amp; iOS DENEYİMİ</div>
-            <h2>İndirmeden, Tarayıcıdan ve iOS'tan <span>Zeysx Dünyasına</span> Katıl!</h2>
+            <div class="hero-eyebrow">☕ GERÇEK MINECRAFT: JAVA EDITION • AESIRMC TARZI</div>
+            <h2>Tarayıcıdan ve iOS'tan Gerçek <span>Minecraft Java</span> Oyna!</h2>
             <p>
-              Tek tıkla <strong>Towny</strong>, <strong>Skyblock</strong>, <strong>Minigame</strong> ve <strong>Faction</strong> modlarını 3D olarak hemen oyna — ya da kendi Eaglercraft / Web sunucuna bağlan.
+              Kendi yaptığımız klon değil — doğrudan gerçek <strong>Minecraft Java Web İstemcisi (1.8.8 – 1.21.4)</strong> ile <strong>Towny</strong>, <strong>Skyblock</strong>, <strong>Minigame</strong>, <strong>Faction</strong> sunucularına bağlan veya <strong>Tek Oyunculu Java</strong> dünyanı başlat!
             </p>
             <div class="hero-actions">
-              <button class="btn-primary btn-lg" data-launch="towny">🏰 Towny Başlat</button>
-              <button class="btn-secondary btn-lg" data-launch="skyblock">🏝️ Skyblock Başlat</button>
+              <button class="btn-primary btn-lg" id="btn-launch-java-sp">☕ Minecraft Java Aç (Menü / Tek Oyunculu)</button>
+              <button class="btn-secondary btn-lg" id="btn-launch-aesirmc">🌐 AesirMC Web'den Oyna</button>
             </div>
           </div>
-          <div class="hero-stats">
-            <div class="stat-box">
-              <span class="stat-val" id="stat-coins">500</span>
-              <span class="stat-lbl">Zeysx Altın</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-val" id="stat-mined">0</span>
-              <span class="stat-lbl">Kırılan Blok</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-val" id="stat-islevel">Lv. 1</span>
-              <span class="stat-lbl">Ada Seviyesi</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-val" id="stat-parkour">--</span>
-              <span class="stat-lbl">Parkur Rekoru</span>
-            </div>
+          <div class="hero-quick-box">
+            <div class="quick-box-title">⚡ Hızlı Java Sunucu Bağlantısı</div>
+            <input type="text" id="quick-ip-input" placeholder="Sunucu IP (örn: oyna.aesirmc.com)" />
+            <button class="btn-primary" id="btn-quick-connect" style="width:100%;">▶ Bu Sunucuya Java ile Bağlan</button>
+            <span class="quick-hint">Kullanıcı adı ve seçili Java sürümü otomatik aktarılır.</span>
           </div>
         </div>
 
         <div class="section-head">
-          <h3>Oyun Modları</h3>
-          <span>Bir mod seç ve 3D Web motoruyla anında giriş yap</span>
+          <h3>Oyun Modları (Gerçek Minecraft Java Sunucuları)</h3>
+          <span>Mod seç → Gerçek Minecraft Java istemcisi doğrudan o sunucuyla açılır</span>
         </div>
 
         <div class="modes-grid">
           <!-- TOWNY -->
           <article class="mode-card mode-towny">
             <div class="mode-banner">
-              <span class="mode-tag">POPÜLER</span>
-              <span class="mode-players"><i class="dot"></i> 462</span>
+              <span class="mode-tag">TOWNY • JAVA</span>
+              <span class="mode-players"><i class="dot"></i> Java 1.20+</span>
               <div class="mode-emoji">🏰</div>
             </div>
             <div class="mode-body">
               <div class="mode-title-row">
                 <h4>Towny</h4>
-                <span class="mode-ver">1.21 Ekonomi</span>
+                <button class="btn-copy-ip" data-copy-mode="towny" title="IP Kopyala">📋 IP</button>
               </div>
-              <p>Kasabanı kur, arazileri <code>/town claim</code> ile sahiplen, maden kazıp altın biriktir ve imparatorluğunu genişlet.</p>
-              <ul class="mode-features">
-                <li>✓ Arazi Claim &amp; Vergi Sistemi</li>
-                <li>✓ Kasaba Meydanı &amp; Pazar</li>
-                <li>✓ Gece/Gündüz Dinamik Dünya</li>
-              </ul>
-              <button class="btn-play-mode" data-launch="towny">▶ TOWNY OYNA</button>
+              <p>Kasaba ve ulus kur, ekonomi ve diplomasi savaşlarına katıl. Gerçek Minecraft Java istemcisi ile doğrudan bağlan.</p>
+              <div class="mode-ip-box">
+                <span>Sunucu:</span>
+                <code id="ip-label-towny">oyna.aesirmc.com</code>
+              </div>
+              <div class="mode-preset-row">
+                <button class="mini-chip" data-set-ip="towny" data-ip="oyna.aesirmc.com">AesirMC</button>
+                <button class="mini-chip" data-set-ip="towny" data-ip="oyna.melonya.net">Melonya</button>
+                <button class="mini-chip" data-set-ip="towny" data-ip="play.craftavia.net">Craftavia</button>
+              </div>
+              <button class="btn-play-mode" data-launch-mode="towny">▶ TOWNY OYNA (JAVA)</button>
             </div>
           </article>
 
           <!-- SKYBLOCK -->
           <article class="mode-card mode-skyblock">
             <div class="mode-banner">
-              <span class="mode-tag">YENİ SEZON</span>
-              <span class="mode-players"><i class="dot"></i> 389</span>
+              <span class="mode-tag">SKYBLOCK • JAVA</span>
+              <span class="mode-players"><i class="dot"></i> Java 1.20+</span>
               <div class="mode-emoji">🏝️</div>
             </div>
             <div class="mode-body">
               <div class="mode-title-row">
                 <h4>Skyblock</h4>
-                <span class="mode-ver">Gökyüzü Adası</span>
+                <button class="btn-copy-ip" data-copy-mode="skyblock" title="IP Kopyala">📋 IP</button>
               </div>
-              <p>Gökyüzündeki küçük adanda başla! Çalışan kırıktaş jeneratörüyle kaynak üret, komşu elmas/nether adalarına köprü kur.</p>
-              <ul class="mode-features">
-                <li>✓ Gerçek Su + Lav Kırıktaş Jeneratörü</li>
-                <li>✓ Ada Seviyesi &amp; Görev Sistemi</li>
-                <li>✓ Keşfedilebilir Komşu Adalar</li>
-              </ul>
-              <button class="btn-play-mode" data-launch="skyblock">▶ SKYBLOCK OYNA</button>
+              <p>Gökyüzü adanı geliştir, emek/OP Skyblock sunucularında gerçek Minecraft Java mekanikleriyle oyna.</p>
+              <div class="mode-ip-box">
+                <span>Sunucu:</span>
+                <code id="ip-label-skyblock">play.craftavia.net</code>
+              </div>
+              <div class="mode-preset-row">
+                <button class="mini-chip" data-set-ip="skyblock" data-ip="play.craftavia.net">Craftavia</button>
+                <button class="mini-chip" data-set-ip="skyblock" data-ip="play.livamc.com">LivaMC</button>
+                <button class="mini-chip" data-set-ip="skyblock" data-ip="oyna.aesirmc.com">AesirMC</button>
+              </div>
+              <button class="btn-play-mode" data-launch-mode="skyblock">▶ SKYBLOCK OYNA (JAVA)</button>
             </div>
           </article>
 
           <!-- MINIGAME -->
           <article class="mode-card mode-minigame">
             <div class="mode-banner">
-              <span class="mode-tag">REKABETÇİ</span>
-              <span class="mode-players"><i class="dot"></i> 314</span>
+              <span class="mode-tag">MINIGAME • JAVA</span>
+              <span class="mode-players"><i class="dot"></i> BedWars / PvP</span>
               <div class="mode-emoji">🎯</div>
             </div>
             <div class="mode-body">
               <div class="mode-title-row">
                 <h4>Minigame</h4>
-                <span class="mode-ver">Parkur &amp; Arena</span>
+                <button class="btn-copy-ip" data-copy-mode="minigame" title="IP Kopyala">📋 IP</button>
               </div>
-              <p>Lav Parkuru'nda zamana karşı yarış, Hedef PvP Arenası'nda kombo puanı topla ve BedWars adaları arasında hız rekoru kır!</p>
-              <ul class="mode-features">
-                <li>✓ Kronometreli Lav Parkuru &amp; Checkpoint</li>
-                <li>✓ Hareketli Hedef / Mob PvP Arenası</li>
-                <li>✓ Anında Yeniden Doğma &amp; Rekorlar</li>
-              </ul>
-              <button class="btn-play-mode" data-launch="minigame">▶ MINIGAME OYNA</button>
+              <p>BedWars, SkyWars, BoxPvP ve Practice düelloları! Gerçek Java 1.8.8 / 1.20 PvP istemcisiyle hemen maça gir.</p>
+              <div class="mode-ip-box">
+                <span>Sunucu:</span>
+                <code id="ip-label-minigame">play.craftavia.net</code>
+              </div>
+              <div class="mode-preset-row">
+                <button class="mini-chip" data-set-ip="minigame" data-ip="play.craftavia.net">Craftavia</button>
+                <button class="mini-chip" data-set-ip="minigame" data-ip="play.livamc.com">LivaMC</button>
+                <button class="mini-chip" data-set-ip="minigame" data-ip="krypticmc.net">KrypticMC</button>
+              </div>
+              <button class="btn-play-mode" data-launch-mode="minigame">▶ MINIGAME OYNA (JAVA)</button>
             </div>
           </article>
 
           <!-- FACTION -->
           <article class="mode-card mode-faction">
             <div class="mode-banner">
-              <span class="mode-tag">PVP &amp; RAID</span>
-              <span class="mode-players"><i class="dot"></i> 263</span>
+              <span class="mode-tag">FACTION • JAVA</span>
+              <span class="mode-players"><i class="dot"></i> Klan &amp; Raid</span>
               <div class="mode-emoji">⚔️</div>
             </div>
             <div class="mode-body">
               <div class="mode-title-row">
                 <h4>Faction</h4>
-                <span class="mode-ver">Klan &amp; Baskın</span>
+                <button class="btn-copy-ip" data-copy-mode="faction" title="IP Kopyala">📋 IP</button>
               </div>
-              <p>Klan kaleni obsidyenle güçlendir, savaş alanında rakipleri yen, TNT yerleştirip düşman kalesini patlat ve ganimet sandıklarını aç!</p>
-              <ul class="mode-features">
-                <li>✓ Gerçek Patlayan TNT &amp; Baskın Fiziği</li>
-                <li>✓ Klan Gücü (Power) &amp; Claim</li>
-                <li>✓ Ganimet Sandıkları &amp; Arena Botları</li>
-              </ul>
-              <button class="btn-play-mode" data-launch="faction">▶ FACTION OYNA</button>
+              <p>Klanını kur, obsidyen kalesini savun, TNT baskınları ve klan savaşlarına gerçek Minecraft Java ile katıl.</p>
+              <div class="mode-ip-box">
+                <span>Sunucu:</span>
+                <code id="ip-label-faction">play.knightnw.com</code>
+              </div>
+              <div class="mode-preset-row">
+                <button class="mini-chip" data-set-ip="faction" data-ip="play.knightnw.com">KnightNW</button>
+                <button class="mini-chip" data-set-ip="faction" data-ip="mc.voidsent.net">Voidsent</button>
+                <button class="mini-chip" data-set-ip="faction" data-ip="oyna.aesirmc.com">AesirMC</button>
+              </div>
+              <button class="btn-play-mode" data-launch-mode="faction">▶ FACTION OYNA (JAVA)</button>
             </div>
           </article>
         </div>
       </section>
 
-      <!-- TAB: WEB CLIENT & SERVERS -->
-      <section class="tab-panel" id="tab-servers">
+      <!-- TAB: JAVA CLIENTS (MCRAFT.FUN, AESIRMC WEB, EAGLERCRAFT, OFFLINE HTML) -->
+      <section class="tab-panel" id="tab-clients">
         <div class="section-head">
-          <h3>Web İstemci &amp; Sunucu Bağlantısı</h3>
-          <span>AesirMC gibi doğrudan tarayıcıdan harici Web / Eaglercraft sunucularına da bağlanabilirsin</span>
+          <h3>Minecraft Java Web İstemcileri</h3>
+          <span>İstediğin gerçek Minecraft Java sürümünü veya Eaglercraft istemcisini seç</span>
+        </div>
+
+        <div class="clients-grid">
+          <div class="card-panel client-card">
+            <div class="client-badge green">GÖMÜLÜ • WEB &amp; iOS</div>
+            <h4>☕ Minecraft Java Web (1.8.8 – 1.21.4)</h4>
+            <p class="muted">
+              Gerçek Minecraft Java Edition Web İstemcisi (Prismarine / mcraft.fun). Hem Tek Oyunculu gerçek Java dünyaları hem de çok oyunculu Java sunucuları destekler; iOS dokunmatik kontroller dahildir.
+            </p>
+            <div class="client-actions">
+              <button class="btn-primary" data-open-java-version="1.21.4">1.21.4 Başlat</button>
+              <button class="btn-secondary" data-open-java-version="1.20.4">1.20.4 Başlat</button>
+              <button class="btn-secondary" data-open-java-version="1.12.2">1.12.2 Başlat</button>
+              <button class="btn-secondary" data-open-java-version="1.8.8">1.8.8 Başlat</button>
+            </div>
+          </div>
+
+          <div class="card-panel client-card">
+            <div class="client-badge purple">AESIRMC • TARAYICI &amp; iOS IPA</div>
+            <h4>🛡️ AesirMC Resmi Web İstemcisi</h4>
+            <p class="muted">
+              AesirMC'nin kendi web oynama portalı (<code>web.aesirmc.com</code>). Zeysx Launcher <strong>.IPA</strong> uygulaması içinde doğrudan tam ekran açılır; tarayıcıda yeni sekmede başlatılır.
+            </p>
+            <div class="client-actions">
+              <button class="btn-primary" data-open-direct="https://web.aesirmc.com">▶ AesirMC Web Başlat</button>
+            </div>
+          </div>
+
+          <div class="card-panel client-card">
+            <div class="client-badge amber">EAGLERCRAFTX • WASM / JS</div>
+            <h4>🦅 EaglercraftX Java 1.8.8 &amp; 1.12.2</h4>
+            <p class="muted">
+              Klasik EaglercraftX Java 1.8.8 ve 1.12.2 web istemcileri. WSS Eaglercraft sunucuları: <code>wss://mc.voidsent.net</code> (Faction), <code>wss://krypticmc.net</code> (Minigame), <code>wss://mc.archyverse.org</code>.
+            </p>
+            <div class="client-actions">
+              <button class="btn-primary" data-open-direct="https://eaglercraft.com/play?version=1.12.2">▶ Eaglercraft 1.12.2</button>
+              <button class="btn-secondary" data-open-direct="https://eaglercraft.com/play?version=1.8.8">▶ Eaglercraft 1.8.8</button>
+            </div>
+          </div>
+
+          <div class="card-panel client-card">
+            <div class="client-badge sky">ÇEVRİMDIŞI • YEREL DOSYA</div>
+            <h4>📂 Kendi Eaglercraft Offline `.html` Dosyanı Yükle</h4>
+            <p class="muted">
+              Elinde <code>EaglercraftX_1.8.8_Offline.html</code> veya <code>1.12.2_WASM_Offline.html</code> dosyan varsa buraya seç; doğrudan Zeysx Launcher içinde 100% yerel olarak çalışır!
+            </p>
+            <div class="client-actions">
+              <label class="btn-primary file-btn">
+                📁 Offline .HTML Seç &amp; Oyna
+                <input type="file" id="offline-html-input" accept=".html,.htm" hidden />
+              </label>
+            </div>
+          </div>
         </div>
 
         <div class="card-panel">
-          <h4>🔗 Özel Web / Eaglercraft Sunucusu Aç</h4>
-          <p class="muted">
-            Kendi EaglercraftX web istemcini veya harici bir tarayıcı Minecraft sunucusunu (örn. <code>https://web.aesirmc.com</code> veya kendi barındırdığın istemci URL'si) doğrudan Zeysx Launcher içinden aç.
-          </p>
+          <h4>🔗 Özel Web İstemci / Sunucu Adresi Aç</h4>
           <div class="input-row">
-            <input type="url" id="custom-web-url" placeholder="https://web.aesirmc.com veya kendi Web İstemci adresin..." />
-            <button class="btn-primary" id="btn-open-custom-url">🌐 Bağlan</button>
-          </div>
-          <div class="preset-chips">
-            <button class="chip-btn" data-preset-url="https://web.aesirmc.com">AesirMC Web</button>
-            <button class="chip-btn" data-preset-url="https://eaglercraft.com/mc/1.8.8/">Eaglercraft 1.8.8</button>
-            <button class="chip-btn" data-preset-url="https://classic.minecraft.net/">Minecraft Classic Web</button>
-          </div>
-        </div>
-
-        <div class="card-panel">
-          <h4>🖥️ Zeysx Network Dahili Sunucuları (Çevrimdışı + WebGL Destekli)</h4>
-          <div class="server-list">
-            <div class="server-row">
-              <div class="srv-info">
-                <strong>🏰 Zeysx Towny #1</strong>
-                <span>oyna.zeysx.net • Dahili 3D Motor • Ping: 12ms</span>
-              </div>
-              <button class="btn-sm" data-launch="towny">Katıl</button>
-            </div>
-            <div class="server-row">
-              <div class="srv-info">
-                <strong>🏝️ Zeysx Skyblock #1</strong>
-                <span>sky.zeysx.net • Dahili 3D Motor • Ping: 9ms</span>
-              </div>
-              <button class="btn-sm" data-launch="skyblock">Katıl</button>
-            </div>
-            <div class="server-row">
-              <div class="srv-info">
-                <strong>🎯 Zeysx Minigame Arena</strong>
-                <span>mini.zeysx.net • Dahili 3D Motor • Ping: 14ms</span>
-              </div>
-              <button class="btn-sm" data-launch="minigame">Katıl</button>
-            </div>
-            <div class="server-row">
-              <div class="srv-info">
-                <strong>⚔️ Zeysx Faction Warzone</strong>
-                <span>fac.zeysx.net • Dahili 3D Motor • Ping: 11ms</span>
-              </div>
-              <button class="btn-sm" data-launch="faction">Katıl</button>
-            </div>
+            <input type="url" id="custom-web-url" placeholder="https://... (Özel Web Minecraft istemci adresi)" />
+            <button class="btn-primary" id="btn-open-custom-url">🌐 Aç</button>
           </div>
         </div>
       </section>
@@ -268,8 +290,8 @@
       <!-- TAB: PROFILE & SKIN -->
       <section class="tab-panel" id="tab-profile">
         <div class="section-head">
-          <h3>Skin &amp; Oyuncu Profili</h3>
-          <span>Kullanıcı adını ve Zeysx karakter görünümünü özelleştir</span>
+          <h3>Minecraft Java Hesabı &amp; Skin</h3>
+          <span>Kullanıcı adın Minecraft Java istemcisine otomatik aktarılır</span>
         </div>
 
         <div class="profile-grid">
@@ -279,52 +301,70 @@
           </div>
 
           <div class="card-panel">
-            <label class="field-label" for="username-input">Oyuncu Adı (Premium Gerektirmez)</label>
+            <label class="field-label" for="username-input">Minecraft Java Kullanıcı Adı</label>
             <div class="input-row">
               <input type="text" id="username-input" maxlength="16" placeholder="Oyuncu adını yaz..." />
               <button class="btn-primary" id="btn-save-profile">Kaydet</button>
             </div>
+            <p class="muted" style="margin-top:8px;">
+              Not: Çevrimdışı/Cracked (non-premium) sunucularda bu isimle doğrudan giriş yapabilirsin. Orijinal Microsoft/Premium hesapla da oyun içi menüden giriş yapılabilir.
+            </p>
 
-            <label class="field-label" style="margin-top: 18px;">Karakter Skini Seç</label>
+            <label class="field-label" style="margin-top: 16px;">Launcher Profil Avatarı</label>
             <div class="skin-grid" id="skin-grid"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB: SETTINGS -->
+      <!-- TAB: SETTINGS & SERVER IPS -->
       <section class="tab-panel" id="tab-settings">
         <div class="section-head">
-          <h3>Ayarlar &amp; iOS Yapılandırması</h3>
-          <span>Performans, kontrol ve grafik seçenekleri</span>
+          <h3>Sunucu IP Ayarları &amp; İstemci Seçenekleri</h3>
+          <span>Her mod için kendi Minecraft Java sunucu IP adresini özelleştir</span>
         </div>
 
         <div class="settings-grid">
           <div class="card-panel">
-            <h4>🎛️ Oyun Motoru Ayarları</h4>
+            <h4>🖥️ Mod Sunucu IP Adresleri</h4>
+            <div class="form-stack">
+              <label class="field-label">🏰 Towny Sunucu IP</label>
+              <input type="text" id="cfg-ip-towny" class="dark-input" />
+
+              <label class="field-label">🏝️ Skyblock Sunucu IP</label>
+              <input type="text" id="cfg-ip-skyblock" class="dark-input" />
+
+              <label class="field-label">🎯 Minigame Sunucu IP</label>
+              <input type="text" id="cfg-ip-minigame" class="dark-input" />
+
+              <label class="field-label">⚔️ Faction Sunucu IP</label>
+              <input type="text" id="cfg-ip-faction" class="dark-input" />
+
+              <label class="field-label">🔌 Özel WebSocket Proxy (İsteğe Bağlı)</label>
+              <input type="text" id="cfg-proxy" class="dark-input" placeholder="Boş bırakırsan mcraft.fun varsayılan proxy kullanılır" />
+            </div>
+            <div style="display:flex; gap:10px; margin-top:14px;">
+              <button class="btn-primary" id="btn-save-servers">💾 Sunucuları Kaydet</button>
+              <button class="btn-secondary" id="btn-reset-servers">Varsayılanlara Dön</button>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <h4>⚙️ Başlatma &amp; iOS Seçenekleri</h4>
             <div class="setting-row">
               <div>
-                <strong>Görüş Açısı (FOV)</strong>
-                <span class="muted">Kamera genişliği (<span id="fov-val">75</span>°)</span>
+                <strong>Otomatik Bağlan (autoConnect)</strong>
+                <span class="muted">Moda tıklayınca sunucu seçim ekranını atlayıp direkt bağlanmayı dene</span>
               </div>
-              <input type="range" id="opt-fov" min="60" max="100" value="75" />
+              <label class="switch">
+                <input type="checkbox" id="opt-autoconnect" />
+                <span class="slider"></span>
+              </label>
             </div>
 
             <div class="setting-row">
               <div>
-                <strong>Dokunmatik Kontroller (iOS / Mobil)</strong>
-                <span class="muted">Ekran üzeri joystick ve kırma/koyma tuşları</span>
-              </div>
-              <select id="opt-touch">
-                <option value="auto">Otomatik Algıla</option>
-                <option value="on">Her Zaman Açık</option>
-                <option value="off">Kapalı (Klavye + Fare)</option>
-              </select>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <strong>Ses Efektleri</strong>
-                <span class="muted">Blok kırma, koyma, TNT ve arayüz sesleri</span>
+                <strong>Launcher Arayüz Sesleri</strong>
+                <span class="muted">Menü tıklama bildirim sesleri</span>
               </div>
               <label class="switch">
                 <input type="checkbox" id="opt-sound" checked />
@@ -332,132 +372,49 @@
               </label>
             </div>
 
-            <div class="setting-row">
-              <div>
-                <strong>Dokunmatik / Fare Hassasiyeti</strong>
-                <span class="muted">Kamera dönüş hızı (<span id="sens-val">1.0</span>x)</span>
-              </div>
-              <input type="range" id="opt-sens" min="0.4" max="2.2" step="0.1" value="1.0" />
-            </div>
-          </div>
-
-          <div class="card-panel">
-            <h4>📱 iOS (.IPA) &amp; Web Bilgisi</h4>
-            <p class="muted">
-              Zeysx Launcher hem doğrudan web tarayıcısında (Safari / Chrome) PWA olarak hem de yerel iOS <code>.ipa</code> uygulaması içinde çevrimdışı WebGL desteğiyle çalışır.
-            </p>
-            <ul class="info-list">
-              <li><strong>Paket Adı:</strong> <code>com.zeysx.launcher</code></li>
-              <li><strong>Uygulama:</strong> Zeysx Launcher v1.0</li>
-              <li><strong>Oyun Modları:</strong> Towny, Skyblock, Minigame, Faction</li>
-              <li><strong>Kontroller (PC):</strong> WASD, Space, Sol Tık (Kır/Vur), Sağ Tık (Koy/Kullan), 1-9, T (Komut), E (Bloklar), ESC</li>
-              <li><strong>Kontroller (iOS):</strong> Sol Joystick, Sağ Ekran Bakış, Zıpla/Kır/Koy Butonları</li>
+            <ul class="info-list" style="margin-top: 16px;">
+              <li><strong>Uygulama:</strong> Zeysx Launcher v1.1 (<code>com.zeysx.launcher</code>)</li>
+              <li><strong>Java Motoru:</strong> Gerçek Minecraft Java Web (1.8.8 – 1.21.4) + AesirMC Web + EaglercraftX</li>
+              <li><strong>iOS Modu:</strong> <span id="ios-mode-status">Web Tarayıcı</span></li>
             </ul>
-            <button class="btn-danger" id="btn-reset-data" style="margin-top: 12px;">🗑️ Kayıtlı Verileri Sıfırla</button>
+            <button class="btn-danger" id="btn-reset-data" style="margin-top: 10px;">🗑️ Tüm Ayarları Sıfırla</button>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- 3D GAME SCREEN -->
-  <div id="game-screen" class="game-screen hidden">
-    <canvas id="game-canvas"></canvas>
-
-    <!-- Crosshair -->
-    <div class="crosshair">+</div>
-
-    <!-- Top Left Controls Bar -->
-    <div class="hud-top-left">
-      <button class="hud-pill" id="btn-exit-game">◀ Launcher</button>
-      <button class="hud-pill" id="btn-open-blocks">🧱 Bloklar (E)</button>
-      <button class="hud-pill" id="btn-open-chat">💬 Komut (T)</button>
-      <button class="hud-pill accent" id="btn-mode-action">⚡ Eylem</button>
-    </div>
-
-    <!-- Scoreboard (Top Right) -->
-    <div class="hud-scoreboard" id="hud-scoreboard">
-      <div class="sb-title">ZEYSX NETWORK</div>
-      <div class="sb-mode" id="sb-mode">TOWNY</div>
-      <div class="sb-rows" id="sb-rows"></div>
-      <div class="sb-coords" id="sb-coords">XYZ: 0 / 0 / 0 • 60 FPS</div>
-    </div>
-
-    <!-- Center Toast -->
-    <div class="hud-toast hidden" id="hud-toast"></div>
-
-    <!-- Click-to-Lock Hint (Desktop) -->
-    <div class="pointer-hint hidden" id="pointer-hint">
-      <div class="pointer-hint-box">
-        <h3>🎮 Oynamak için Ekrana Tıkla</h3>
-        <p>WASD: Hareket • Space: Zıpla • Sol Tık: Kır/Vur • Sağ Tık: Blok Koy/Kullan • 1-9: Slot • ESC: Duraklat</p>
-        <div class="pointer-hint-actions">
-          <button class="btn-primary" id="btn-resume-play">Devam Et</button>
-          <button class="btn-secondary" id="btn-hint-exit">Launcher'a Dön</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Chat / Command Overlay -->
-    <div class="hud-chat-log" id="hud-chat-log"></div>
-    <div class="hud-chat-input-wrap hidden" id="hud-chat-input-wrap">
-      <input type="text" id="hud-chat-input" placeholder="/town claim, /is, /f tnt, /time day, /help..." autocomplete="off" />
-      <button id="hud-chat-send">Gönder</button>
-      <button id="hud-chat-close">✕</button>
-    </div>
-
-    <!-- Block Picker Modal -->
-    <div class="block-modal hidden" id="block-modal">
-      <div class="block-modal-card">
-        <div class="block-modal-head">
-          <h4>🧱 Blok &amp; Eşya Seçimi (Seçili Slota Ekle)</h4>
-          <button id="btn-close-blocks">✕</button>
-        </div>
-        <div class="block-grid" id="block-grid"></div>
-      </div>
-    </div>
-
-    <!-- Bottom HUD: Hearts + Hotbar -->
-    <div class="hud-bottom">
-      <div class="hud-bars">
-        <div class="hearts-bar" id="hud-hearts">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</div>
-        <div class="mode-sub-bar" id="hud-sub-bar">⚡ Güç: 100%</div>
-      </div>
-      <div class="hotbar" id="hud-hotbar"></div>
-    </div>
-
-    <!-- Mobile / iOS Touch Controls -->
-    <div class="touch-controls hidden" id="touch-controls">
-      <div class="joystick-zone" id="joystick-zone">
-        <div class="joystick-base">
-          <div class="joystick-knob" id="joystick-knob"></div>
-        </div>
-      </div>
-
-      <div class="touch-actions">
-        <div class="touch-row">
-          <button class="touch-btn btn-break" id="touch-break">⛏️<span>Kır / Vur</span></button>
-          <button class="touch-btn btn-place" id="touch-place">🧱<span>Koy / Aç</span></button>
-        </div>
-        <div class="touch-row">
-          <button class="touch-btn btn-jump" id="touch-jump">⬆️<span>Zıpla</span></button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- EXTERNAL WEB CLIENT OVERLAY (AesirMC / Eaglercraft) -->
-  <div id="external-screen" class="external-screen hidden">
+  <!-- EMBEDDED REAL MINECRAFT JAVA CLIENT SCREEN -->
+  <div id="java-screen" class="external-screen hidden">
     <div class="external-topbar">
-      <button class="hud-pill" id="btn-close-external">◀ Zeysx Launcher'a Dön</button>
-      <span id="external-url-label" class="external-url-label"></span>
-      <a id="external-open-tab" class="hud-pill accent" href="#" target="_blank" rel="noopener">↗ Yeni Sekmede Aç</a>
+      <div class="topbar-group">
+        <button class="hud-pill" id="btn-close-java">◀ Zeysx Launcher</button>
+        <span id="java-mode-badge" class="java-badge">☕ Minecraft Java</span>
+      </div>
+      <span id="java-url-label" class="external-url-label"></span>
+      <div class="topbar-group">
+        <button class="hud-pill" id="btn-copy-active-ip">📋 IP Kopyala</button>
+        <button class="hud-pill" id="btn-fullscreen-java">⛶ Tam Ekran</button>
+        <a id="java-open-tab" class="hud-pill accent" href="#" target="_blank" rel="noopener">↗ Yeni Sekme</a>
+      </div>
     </div>
-    <iframe id="external-iframe" class="external-iframe" allow="fullscreen; pointer-lock; autoplay; gamepad"></iframe>
+    <div id="java-loading" class="java-loading">
+      <div class="spinner"></div>
+      <h3 id="java-loading-title">Minecraft Java Yükleniyor...</h3>
+      <p id="java-loading-sub">Gerçek Minecraft Java istemcisi başlatılıyor, lütfen birkaç saniye bekle.</p>
+    </div>
+    <iframe
+      id="java-iframe"
+      class="external-iframe"
+      allow="fullscreen; pointer-lock; autoplay; gamepad; clipboard-read; clipboard-write"
+      allowfullscreen
+    ></iframe>
   </div>
+
+  <!-- TOAST -->
+  <div id="global-toast" class="hud-toast hidden"></div>
 
   <script src="./sound.js"></script>
-  <script src="./voxel-engine.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

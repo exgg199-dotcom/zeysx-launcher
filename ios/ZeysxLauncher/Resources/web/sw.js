@@ -1,10 +1,9 @@
-const CACHE_NAME = 'zeysx-launcher-v1';
+const CACHE_NAME = 'zeysx-launcher-v2';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './sound.js',
-  './voxel-engine.js',
   './app.js',
   './manifest.json',
   './icons/icon-192.png',
@@ -29,10 +28,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).catch(() => caches.match('./index.html'));
-    })
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
 });
