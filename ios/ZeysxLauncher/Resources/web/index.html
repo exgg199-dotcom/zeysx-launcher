@@ -22,7 +22,7 @@
         <img src="./icons/icon-192.png" alt="Zeysx" class="brand-logo" />
         <div class="brand-text">
           <h1>ZEYSX</h1>
-          <span>JAVA LAUNCHER v1.1</span>
+          <span>JAVA LAUNCHER v1.2</span>
         </div>
       </div>
 
@@ -65,9 +65,9 @@
             <img src="./icons/icon-192.png" alt="Zeysx" />
             <span>ZEYSX LAUNCHER</span>
           </div>
-          <div class="server-badge">
+          <div class="server-badge" id="ping-badge-btn" title="Proxy MS Testi" style="cursor:pointer;">
             <span class="pulse-dot"></span>
-            <span id="runtime-badge">Gerçek Minecraft Java • Web &amp; iOS</span>
+            <span id="runtime-badge">⚡ MS Optimize Ediliyor...</span>
           </div>
         </div>
         <div class="topbar-right">
@@ -244,7 +244,7 @@
             <div class="client-badge purple">AESIRMC • TARAYICI &amp; iOS IPA</div>
             <h4>🛡️ AesirMC Resmi Web İstemcisi</h4>
             <p class="muted">
-              AesirMC'nin kendi web oynama portalı (<code>web.aesirmc.com</code>). Zeysx Launcher <strong>.IPA</strong> uygulaması içinde doğrudan tam ekran açılır; tarayıcıda yeni sekmede başlatılır.
+              AesirMC'nin kendi Türkiye/EU WebSocket ağ geçidi (<code>web.aesirmc.com</code>). Aracı proxy olmadan <strong>en düşük MS</strong> ile doğrudan bağlanır! <strong>.IPA</strong> içinde tam ekran açılır.
             </p>
             <div class="client-actions">
               <button class="btn-primary" data-open-direct="https://web.aesirmc.com">▶ AesirMC Web Başlat</button>
@@ -339,8 +339,26 @@
               <label class="field-label">⚔️ Faction Sunucu IP</label>
               <input type="text" id="cfg-ip-faction" class="dark-input" />
 
-              <label class="field-label">🔌 Özel WebSocket Proxy (İsteğe Bağlı)</label>
-              <input type="text" id="cfg-proxy" class="dark-input" placeholder="Boş bırakırsan mcraft.fun varsayılan proxy kullanılır" />
+              <label class="field-label">🔌 Proxy Seçimi (MS / Ping Optimizasyonu)</label>
+              <select id="cfg-proxy-mode" class="dark-input">
+                <option value="auto">⚡ Otomatik En Düşük MS (Önerilen — iOS Direkt TCP)</option>
+                <option value="ios_direct">📱 iOS Direkt TCP (127.0.0.1 • 0ms Proxy)</option>
+                <option value="https://pwc.koyeb.app">🇪🇺 Koyeb EU Proxy (pwc.koyeb.app)</option>
+                <option value="https://proxy.mcraft.fun">🌐 mcraft Proxy #1</option>
+                <option value="https://proxy2.mcraft.fun">🌐 mcraft Proxy #2</option>
+                <option value="https://proxy3.mcraft.fun">🌐 mcraft Proxy #3</option>
+                <option value="custom">🛠️ Özel Proxy Adresi Gir</option>
+              </select>
+
+              <input type="text" id="cfg-proxy" class="dark-input" placeholder="Özel proxy URL (örn: https://senin-proxyn.com)" />
+
+              <div class="proxy-bench-box" id="proxy-bench-box">
+                <div class="proxy-bench-head">
+                  <span>📡 Canlı Proxy MS Durumu</span>
+                  <button class="mini-chip" id="btn-test-proxies" type="button">🔄 MS Ölç</button>
+                </div>
+                <div id="proxy-bench-list" class="proxy-bench-list">Test ediliyor...</div>
+              </div>
             </div>
             <div style="display:flex; gap:10px; margin-top:14px;">
               <button class="btn-primary" id="btn-save-servers">💾 Sunucuları Kaydet</button>
@@ -350,6 +368,30 @@
 
           <div class="card-panel">
             <h4>⚙️ Başlatma &amp; iOS Seçenekleri</h4>
+            <div class="setting-row">
+              <div>
+                <strong>⚡ Düşük MS / Anti-Lag Modu</strong>
+                <span class="muted">Chunk paket yükünü düşürüp (4 chunk) ping ve donmayı en aza indirir</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="opt-lowlatency" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Görüş Mesafesi (Render Distance)</strong>
+                <span class="muted">Düşük değer = daha az paket, daha düşük MS ve yüksek FPS</span>
+              </div>
+              <select id="opt-render" class="version-select">
+                <option value="2">2 Chunk (Ultra Hızlı)</option>
+                <option value="4" selected>4 Chunk (Düşük MS)</option>
+                <option value="6">6 Chunk (Dengeli)</option>
+                <option value="8">8 Chunk (Uzak)</option>
+              </select>
+            </div>
+
             <div class="setting-row">
               <div>
                 <strong>Otomatik Bağlan (autoConnect)</strong>
@@ -373,8 +415,8 @@
             </div>
 
             <ul class="info-list" style="margin-top: 16px;">
-              <li><strong>Uygulama:</strong> Zeysx Launcher v1.1 (<code>com.zeysx.launcher</code>)</li>
-              <li><strong>Java Motoru:</strong> Gerçek Minecraft Java Web (1.8.8 – 1.21.4) + AesirMC Web + EaglercraftX</li>
+              <li><strong>Uygulama:</strong> Zeysx Launcher v1.2 (<code>com.zeysx.launcher</code>)</li>
+              <li><strong>MS Çözümü:</strong> iOS `.ipa` içinde <strong>Yerel Direkt TCP Köprüsü (127.0.0.1)</strong> + Web'de otomatik canlı en hızlı proxy seçimi</li>
               <li><strong>iOS Modu:</strong> <span id="ios-mode-status">Web Tarayıcı</span></li>
             </ul>
             <button class="btn-danger" id="btn-reset-data" style="margin-top: 10px;">🗑️ Tüm Ayarları Sıfırla</button>

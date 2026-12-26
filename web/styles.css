@@ -496,6 +496,40 @@ html, body {
 .form-stack { display: flex; flex-direction: column; gap: 8px; }
 .field-label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-top: 4px; }
 
+.proxy-bench-box {
+  background: rgba(8, 11, 20, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 4px;
+}
+.proxy-bench-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 8px;
+}
+.proxy-bench-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+.proxy-bench-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.proxy-ms-good { color: #34d399; font-weight: 800; }
+.proxy-ms-mid { color: #fbbf24; font-weight: 800; }
+.proxy-ms-dead { color: #f87171; font-weight: 700; }
+
 /* PROFILE */
 .skin-preview-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .skin-preview-card canvas { image-rendering: pixelated; background: radial-gradient(circle, rgba(16, 185, 129, 0.15), transparent 70%); border-radius: 14px; }

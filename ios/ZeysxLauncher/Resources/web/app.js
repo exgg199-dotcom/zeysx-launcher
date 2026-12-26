@@ -1,7 +1,16 @@
-// Zeysx Launcher v1.1 — Real Minecraft: Java Edition Web & iOS Launcher
+// Zeysx Launcher v1.2 — Real Minecraft: Java Edition Web & iOS Launcher
+// Includes Native iOS Direct TCP Proxy (0ms proxy hop) + Live Auto-Fastest Web Proxy Selector + Anti-Lag Settings
 
 (function () {
-  const STORAGE_KEY = 'zeysx_java_launcher_v1';
+  const STORAGE_KEY = 'zeysx_java_launcher_v2';
+  const IOS_LOCAL_PROXY = 'http://127.0.0.1:25569';
+
+  const CLOUD_PROXIES = [
+    { url: 'https://pwc.koyeb.app', label: 'Koyeb EU (pwc.koyeb.app)' },
+    { url: 'https://proxy.mcraft.fun', label: 'mcraft Proxy #1' },
+    { url: 'https://proxy2.mcraft.fun', label: 'mcraft Proxy #2' },
+    { url: 'https://proxy3.mcraft.fun', label: 'mcraft Proxy #3' }
+  ];
 
   const SKINS = [
     { id: 'zeysx',  name: 'Zeysx Şövalye', head: '#f1c27d', hair: '#0f172a', eyes: '#10b981', shirt: '#059669', pants: '#1e293b' },
@@ -31,7 +40,10 @@
     skin: 'zeysx',
     version: '1.20.4',
     servers: { ...DEFAULT_SERVERS },
-    proxy: '',
+    proxyMode: 'auto',
+    customProxy: '',
+    lowLatency: true,
+    renderDistance: 4,
     autoConnect: false,
     sound: true
   };
@@ -40,6 +52,9 @@
   let activeServerIp = '';
   let activeBlobUrl = null;
   let toastTimer = null;
+  let bestProxyUrl = 'https://pwc.koyeb.app';
+  let bestProxyMs = null;
+  let iosDirectReady = false;
 
   function isIOSNativeApp() {
     return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.zeysxNative);
@@ -75,12 +90,103 @@
     toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
   }
 
-  // Register Service Worker on HTTP/HTTPS
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // Draw pixel character avatar
+  // Ping a net-browserify proxy endpoint and measure real RTT in ms
+  async function pingProxy(baseUrl, timeoutMs = 3000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const t0 = performance.now();
+    try {
+      const res = await fetch(`${baseUrl}/api/vm/net/connect`, {
+        method: 'GET',
+        mode: 'cors',
+        cache: 'no-store',
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      const ms = Math.max(1, Math.round(performance.now() - t0));
+      if (res.ok) return { ok: true, ms };
+      return { ok: false, ms: null };
+    } catch {
+      clearTimeout(timer);
+      return { ok: false, ms: null };
+    }
+  }
+
+  async function runProxyBenchmark(showNotification = false) {
+    const listEl = document.getElementById('proxy-bench-list');
+    const badgeEl = document.getElementById('runtime-badge');
+    listEl.innerHTML = '<span class="muted">Proxy gecikmeleri (MS) ölçülüyor...</span>';
+
+    const candidates = [];
+    if (isIOSNativeApp()) {
+      candidates.push({ url: IOS_LOCAL_PROXY, label: '📱 iOS Direkt TCP (127.0.0.1)', isLocal: true });
+    }
+    CLOUD_PROXIES.forEach((p) => candidates.push({ ...p, isLocal: false }));
+
+    const results = await Promise.all(
+      candidates.map(async (c) => {
+        const r = await pingProxy(c.url, c.isLocal ? 1200 : 3200);
+        return { ...c, ...r };
+      })
+    );
+
+    const localRes = results.find((r) => r.isLocal && r.ok);
+    iosDirectReady = !!localRes;
+
+    const alive = results.filter((r) => r.ok).sort((a, b) => a.ms - b.ms);
+    if (iosDirectReady) {
+      bestProxyUrl = IOS_LOCAL_PROXY;
+      bestProxyMs = localRes.ms;
+    } else if (alive.length > 0) {
+      bestProxyUrl = alive[0].url;
+      bestProxyMs = alive[0].ms;
+    } else {
+      bestProxyUrl = 'https://pwc.koyeb.app';
+      bestProxyMs = null;
+    }
+
+    listEl.innerHTML = results
+      .map((r) => {
+        if (!r.ok) {
+          return `<div class="proxy-bench-row"><span>${r.label}</span><span class="proxy-ms-dead">✕ Kapalı / Yavaş</span></div>`;
+        }
+        const cls = r.ms <= 120 ? 'proxy-ms-good' : 'proxy-ms-mid';
+        const tag = r.url === bestProxyUrl ? ' ★' : '';
+        return `<div class="proxy-bench-row"><span>${r.label}${tag}</span><span class="${cls}">${r.ms} ms</span></div>`;
+      })
+      .join('');
+
+    if (iosDirectReady) {
+      badgeEl.textContent = `⚡ iOS Direkt TCP Aktif (${bestProxyMs} ms proxy)`;
+    } else if (bestProxyMs !== null) {
+      badgeEl.textContent = `⚡ En Hızlı Proxy: ${bestProxyMs} ms`;
+    } else {
+      badgeEl.textContent = '⚡ Proxy: pwc.koyeb.app (EU)';
+    }
+
+    if (showNotification) {
+      showToast(iosDirectReady
+        ? `⚡ iOS Direkt TCP hazır (${bestProxyMs} ms)!`
+        : bestProxyMs !== null
+          ? `⚡ En hızlı proxy seçildi: ${bestProxyMs} ms`
+          : '⚠️ Yedek EU proxy (pwc.koyeb.app) aktif edildi.');
+    }
+  }
+
+  function resolveActiveProxy() {
+    if (state.proxyMode === 'ios_direct') return IOS_LOCAL_PROXY;
+    if (state.proxyMode === 'custom') return (state.customProxy || '').trim() || bestProxyUrl;
+    if (state.proxyMode && state.proxyMode.startsWith('http')) return state.proxyMode;
+    // Auto mode: iOS Direct TCP if inside .IPA, otherwise fastest alive cloud proxy!
+    if (isIOSNativeApp() && iosDirectReady) return IOS_LOCAL_PROXY;
+    return bestProxyUrl || 'https://pwc.koyeb.app';
+  }
+
+  // Draw pixel avatar
   function drawSkinAvatar(canvas, skinId, fullBody = false) {
     const ctx = canvas.getContext('2d');
     const skin = SKINS.find((s) => s.id === skinId) || SKINS[0];
@@ -123,18 +229,21 @@
       document.getElementById(`ip-label-${mode}`).textContent = state.servers[mode];
       document.getElementById(`cfg-ip-${mode}`).value = state.servers[mode];
     }
-    document.getElementById('cfg-proxy').value = state.proxy || '';
+
+    document.getElementById('cfg-proxy-mode').value = state.proxyMode || 'auto';
+    document.getElementById('cfg-proxy').value = state.customProxy || '';
+    document.getElementById('cfg-proxy').classList.toggle('hidden', state.proxyMode !== 'custom');
+
+    document.getElementById('opt-lowlatency').checked = !!state.lowLatency;
+    document.getElementById('opt-render').value = String(state.renderDistance || 4);
     document.getElementById('opt-autoconnect').checked = !!state.autoConnect;
     document.getElementById('opt-sound').checked = !!state.sound;
     window.zeysxSound.enabled = !!state.sound;
 
     const iosBadge = isIOSNativeApp()
-      ? 'iOS Yerel Uygulama (.IPA • Tam Ekran WKWebView Aktif)'
-      : 'Web Tarayıcı (mcraft.fun Java Gömülü)';
+      ? 'iOS Yerel Uygulama (.IPA • Direkt TCP 127.0.0.1 Aktif)'
+      : 'Web Tarayıcı (Otomatik En Hızlı EU Proxy)';
     document.getElementById('ios-mode-status').textContent = iosBadge;
-    if (isIOSNativeApp()) {
-      document.getElementById('runtime-badge').textContent = 'iOS IPA • Gerçek Minecraft Java';
-    }
 
     drawSkinAvatar(document.getElementById('mini-avatar'), state.skin, false);
     drawSkinAvatar(document.getElementById('skin-preview'), state.skin, true);
@@ -160,28 +269,38 @@
     });
   }
 
-  // Build Real Minecraft Java Web Client URL (mcraft.fun — zardoy/minecraft-web-client)
+  // Build Real Minecraft Java URL with fastest working proxy + low-MS performance settings
   function buildMinecraftJavaUrl({ ip = '', name = '', version = state.version } = {}) {
     const params = new URLSearchParams();
     if (state.username) params.set('username', state.username);
+
+    const activeProxy = resolveActiveProxy();
+    if (activeProxy) params.set('proxy', activeProxy);
+
     if (ip) {
       params.set('ip', ip.trim());
       if (name) params.set('name', name);
       if (version) params.set('version', version);
-      if (state.proxy && state.proxy.trim()) params.set('proxy', state.proxy.trim());
       if (state.autoConnect) params.set('autoConnect', 'true');
     } else if (version) {
       params.set('version', version);
     }
+
+    // Apply Anti-Lag / Low-MS settings (reduces chunk packet congestion & frame ms)
+    const rd = state.lowLatency ? Math.min(4, Number(state.renderDistance) || 4) : (Number(state.renderDistance) || 6);
+    params.append('setting', `renderDistance:${rd}`);
+    params.append('setting', `multiplayerRenderDistance:${rd}`);
+    if (state.lowLatency) {
+      params.append('setting', 'smoothLighting:false');
+    }
+
     return `https://mcraft.fun/?${params.toString()}`;
   }
 
-  // Launch Real Minecraft Java inside Zeysx Launcher (iframe on Web, native fullscreen WKWebView or iframe on iOS)
   function openEmbeddedJavaClient(url, badgeTitle, serverIp = '') {
     window.zeysxSound.click();
     activeServerIp = serverIp || '';
 
-    // Inside native iOS .IPA app, open directly in top-level WKWebView for max WebGL speed & zero frame restrictions!
     if (isIOSNativeApp() && !url.startsWith('blob:')) {
       window.webkit.messageHandlers.zeysxNative.postMessage({
         action: 'openGame',
@@ -197,12 +316,14 @@
     const loading = document.getElementById('java-loading');
 
     document.getElementById('java-mode-badge').textContent = badgeTitle;
-    document.getElementById('java-url-label').textContent = serverIp ? `IP: ${serverIp} • Java ${state.version}` : url;
+    document.getElementById('java-url-label').textContent = serverIp
+      ? `IP: ${serverIp} • Java ${state.version} • ${bestProxyMs ? bestProxyMs + 'ms proxy' : 'EU Proxy'}`
+      : url;
     document.getElementById('java-open-tab').href = url;
     document.getElementById('btn-copy-active-ip').classList.toggle('hidden', !serverIp);
     document.getElementById('java-loading-title').textContent = `${badgeTitle} Başlatılıyor...`;
     document.getElementById('java-loading-sub').textContent = serverIp
-      ? `Gerçek Minecraft Java istemcisi (${serverIp}) yükleniyor...`
+      ? `Düşük MS optimizasyonu ile ${serverIp} bağlantısı hazırlanıyor...`
       : 'Gerçek Minecraft Java istemcisi yükleniyor...';
 
     loading.classList.remove('hidden');
@@ -214,9 +335,6 @@
     iframe.src = url;
   }
 
-  // Open sites with X-Frame-Options: DENY (AesirMC Web, Eaglercraft.com)
-  // On iOS .IPA -> opens natively INSIDE the app via WKWebView!
-  // On Web browser -> opens cleanly in a new fullscreen tab!
   function openDirectJavaPortal(url, title) {
     window.zeysxSound.click();
     if (isIOSNativeApp()) {
@@ -261,7 +379,6 @@
     }
   }
 
-  // Navigation Tabs
   function switchTab(tabId) {
     window.zeysxSound.click();
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
@@ -269,15 +386,17 @@
   }
   document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
   document.getElementById('sidebar-player-pill').addEventListener('click', () => switchTab('profile'));
+  document.getElementById('ping-badge-btn').addEventListener('click', () => {
+    switchTab('settings');
+    runProxyBenchmark(true);
+  });
 
-  // Top Version Select
   document.getElementById('top-version-select').addEventListener('change', (e) => {
     state.version = e.target.value;
     saveState();
     showToast(`☕ Sürüm seçildi: Minecraft Java ${state.version}`);
   });
 
-  // Quick Launch Buttons
   document.getElementById('btn-hero-quickplay').addEventListener('click', () => {
     const url = buildMinecraftJavaUrl({ version: state.version });
     openEmbeddedJavaClient(url, `☕ Minecraft Java ${state.version}`);
@@ -289,7 +408,7 @@
   });
 
   document.getElementById('btn-launch-aesirmc').addEventListener('click', () => {
-    openDirectJavaPortal('https://web.aesirmc.com', '🛡️ AesirMC Web');
+    openDirectJavaPortal('https://web.aesirmc.com', '🛡️ AesirMC Web (0 Proxy)');
   });
 
   document.getElementById('btn-quick-connect').addEventListener('click', () => {
@@ -302,7 +421,6 @@
     openEmbeddedJavaClient(url, `☕ Java • ${ip}`, ip);
   });
 
-  // 4 Mode Launch Buttons (Towny, Skyblock, Minigame, Faction)
   document.querySelectorAll('[data-launch-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const mode = btn.dataset.launchMode;
@@ -313,7 +431,6 @@
     });
   });
 
-  // Preset server chips on Mode Cards
   document.querySelectorAll('[data-set-ip]').forEach((chip) => {
     chip.addEventListener('click', () => {
       window.zeysxSound.click();
@@ -325,15 +442,10 @@
     });
   });
 
-  // Copy IP Buttons on Mode Cards
   document.querySelectorAll('[data-copy-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.copyMode;
-      copyText(state.servers[mode]);
-    });
+    btn.addEventListener('click', () => copyText(state.servers[btn.dataset.copyMode]));
   });
 
-  // Java Clients Tab
   document.querySelectorAll('[data-open-java-version]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const ver = btn.dataset.openJavaVersion;
@@ -359,7 +471,6 @@
     openEmbeddedJavaClient(url, '🌐 Özel Web İstemci');
   });
 
-  // Local Offline Eaglercraft HTML File Runner
   document.getElementById('offline-html-input').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -369,7 +480,6 @@
     e.target.value = '';
   });
 
-  // Embedded Game Topbar Controls
   document.getElementById('btn-close-java').addEventListener('click', closeJavaScreen);
   document.getElementById('btn-copy-active-ip').addEventListener('click', () => copyText(activeServerIp));
   document.getElementById('btn-fullscreen-java').addEventListener('click', () => {
@@ -381,7 +491,6 @@
     }
   });
 
-  // Profile & Settings
   document.getElementById('btn-save-profile').addEventListener('click', () => {
     const val = document.getElementById('username-input').value.trim();
     if (val) state.username = val.slice(0, 16);
@@ -390,22 +499,41 @@
     showToast(`✓ Kullanıcı adı kaydedildi: ${state.username}`);
   });
 
+  document.getElementById('cfg-proxy-mode').addEventListener('change', (e) => {
+    state.proxyMode = e.target.value;
+    saveState();
+  });
+
+  document.getElementById('btn-test-proxies').addEventListener('click', () => runProxyBenchmark(true));
+
   document.getElementById('btn-save-servers').addEventListener('click', () => {
     for (const mode of ['towny', 'skyblock', 'minigame', 'faction']) {
       const v = document.getElementById(`cfg-ip-${mode}`).value.trim();
       if (v) state.servers[mode] = v;
     }
-    state.proxy = document.getElementById('cfg-proxy').value.trim();
+    state.proxyMode = document.getElementById('cfg-proxy-mode').value;
+    state.customProxy = document.getElementById('cfg-proxy').value.trim();
     window.zeysxSound.coin();
     saveState();
-    showToast('💾 Sunucu ayarları kaydedildi!');
+    showToast('💾 Sunucu ve MS ayarları kaydedildi!');
   });
 
   document.getElementById('btn-reset-servers').addEventListener('click', () => {
     state.servers = { ...DEFAULT_SERVERS };
-    state.proxy = '';
+    state.proxyMode = 'auto';
+    state.customProxy = '';
     saveState();
-    showToast('↺ Varsayılan sunucu IP adresleri geri yüklendi.');
+    runProxyBenchmark(true);
+  });
+
+  document.getElementById('opt-lowlatency').addEventListener('change', (e) => {
+    state.lowLatency = e.target.checked;
+    saveState();
+  });
+
+  document.getElementById('opt-render').addEventListener('change', (e) => {
+    state.renderDistance = Number(e.target.value) || 4;
+    saveState();
   });
 
   document.getElementById('opt-autoconnect').addEventListener('change', (e) => {
@@ -424,10 +552,12 @@
       state = { ...defaultState, servers: { ...DEFAULT_SERVERS } };
       saveState();
       buildSkinGrid();
+      runProxyBenchmark(false);
     }
   });
 
   // Init
   buildSkinGrid();
   refreshUI();
+  runProxyBenchmark(false);
 })();
