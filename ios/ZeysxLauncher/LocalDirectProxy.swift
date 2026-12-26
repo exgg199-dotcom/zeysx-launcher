@@ -435,9 +435,10 @@ private final class ClientSession {
             wsBuffer.removeSubrange(wsBuffer.startIndex..<(wsBuffer.startIndex + totalLen))
 
             if masked && !payload.isEmpty {
+                let count = payload.count
                 payload.withUnsafeMutableBytes { rawBuf in
                     guard let ptr = rawBuf.baseAddress?.assumingMemoryBound(to: UInt8.self) else { return }
-                    for i in 0..<payload.count {
+                    for i in 0..<count {
                         ptr[i] ^= maskKey[i & 3]
                     }
                 }
